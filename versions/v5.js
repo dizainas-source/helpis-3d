@@ -117,17 +117,17 @@ float motes(vec2 p,float seed){
     // Give the nearest stars a larger core while Helpis thinks.
     float thinking=activity.y;
     float bright=s(.85,.985,h)*thinking;
-    size+=thinking*(.009+.011*pos.y)+.015*bright;
+    size+=thinking*(.009+.011*pos.y)+.009*bright;
     float f=max(size,px*.52);
     float pulse=sq(.5+.5*cos(t+seed));
     float glow=exp(-sq(d/f))*sq(size/f)+.07*exp(-sq(d/.094));
     if(thinking>0.){
         // A soft halo and occasional glints on the brightest points.
-        glow+=.16*exp(-sq(d/.113))*bright;
+        glow+=.10*exp(-sq(d/.113))*bright;
         vec2 rays=exp(-uv*uv/(.00052+.16*px*px));
-        glow+=.44*bright*pulse*(rays.x+rays.y)*exp(-sq(d/.145));
+        glow+=.24*bright*pulse*(rays.x+rays.y)*exp(-sq(d/.145));
     }
-    return mix(.14+.86*pulse,.32+.85*pulse,thinking)*s(.32,.68,h)*glow;
+    return mix(.14+.86*pulse,.26+.74*pulse,thinking)*s(.32,.68,h)*glow;
 }
 void main(){
     float azimuth=atan(localPos.y,localPos.x+1e-8);
@@ -211,8 +211,10 @@ void main(){
         col+=vec3(.021,.071,.122)*exp(-sq((r-.77)/.22))*(.8*energy+.83*audio);
         float sparks=motes(deep,3.8)+.53*motes(p*1.42+.063*vt,17.4);
         if(activity.y>.001)sparks+=activity.y*(motes(orbit*deep*1.24,2.4)+.37*motes(transpose(orbit)*deep*1.9,9.3));
-        vec3 starlight=mix(vec3(.37,.748,.841),vec3(.56,.84,1.),activity.y);
-        col+=starlight*sparks*(.014+1.4*activity.y)*(.24+.78*s(.12,.77,r))*(1.-vign)*awake;
+        vec3 starlight=mix(vec3(.37,.748,.841),vec3(.46,.79,.94),activity.y);
+        // Soften the brightest glints, including overlapping stars.
+        sparks/=1.+.55*activity.y*sparks;
+        col+=starlight*sparks*(.014+1.13*activity.y)*(.24+.78*s(.12,.77,r))*(1.-vign)*awake;
         col*=1.-.44*expression.w;
         vec2 underGlass=localPos.xy+.011*vt;
         col=optic(underGlass,eyes.xy,vec3(.696,.964,1.),vec3(.162,.768,1.),col);
