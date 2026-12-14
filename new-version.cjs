@@ -11,13 +11,17 @@ const previous = entries.at(-1)?.[1];
 const marker = '<!-- versions:end -->';
 if (!previous || !html.includes(marker)) throw Error('Nerastas versijų sąrašas.');
 const id = 'v' + (Number(previous.slice(1)) + 1);
-const base = path.join('versions', previous);
+// Demo views reuse an earlier model. Clone the latest standalone model.
+const model = entries.reverse().map(match => match[1])
+  .find(key => fs.existsSync(path.join('versions', key + '.mp4')));
+if (!model) throw Error('Nerastas ankstesnis 3D modelis.');
+const base = path.join('versions', model);
 const next = path.join('versions', id);
 const source = fs.readFileSync(base + '.js', 'utf8');
 const newSource = source
-  .replace("id:'" + previous + "'", "id:'" + id + "'")
+  .replace("id:'" + model + "'", "id:'" + id + "'")
   .replace(/^ name:.*,$/m, () => ' name:' + JSON.stringify(name) + ',')
-  .replace("video:'versions/" + previous + ".mp4'", "video:'versions/" + id + ".mp4'");
+  .replace("video:'versions/" + model + ".mp4'", "video:'versions/" + id + ".mp4'");
 if (!newSource.includes("id:'" + id + "'") || !newSource.includes("video:'versions/" + id + ".mp4'"))
   throw Error('Patikrink ankstesnės versijos formatą.');
 if (fs.existsSync(next + '.js') || fs.existsSync(next + '.mp4'))

@@ -12,13 +12,10 @@
 html,body{margin:0;width:100%;height:100%;overscroll-behavior:none}
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;color:var(--ink);background:var(--edge);-webkit-font-smoothing:antialiased;font-size:14px}
 main{width:100%;height:100%;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:radial-gradient(ellipse at 48% 41%,var(--sky) 0%,var(--sky) 10%,var(--edge) 88%);user-select:none;-webkit-user-select:none}
-header,.brand,.controls,.scale,.transport,.ends{display:flex;align-items:center}
+header,.controls,.scale,.transport,.ends{display:flex;align-items:center}
 header{margin:max(20px,env(safe-area-inset-top)) clamp(16px,4vw,48px) 0;justify-content:space-between;z-index:2}
-.brand{font-size:clamp(23px,2.1vw,30px);font-weight:680;letter-spacing:-.055em;gap:12px}
-.brand small{font-size:12px;padding:5px 8px;letter-spacing:.015em;font-weight:600;line-height:1;border:1px solid var(--line);border-radius:8px;color:var(--muted)}
-.mark{display:flex;gap:4px;padding-top:1px;transform:rotate(-8deg)}
-.mark i{width:10px;height:13px;border-radius:100%;background:linear-gradient(165deg,#88efff 4%,#049dff 55%,#0861de);box-shadow:0 2px 6px #0788ff26}
-.mark i+i{height:12px;width:9px}
+
+
 button,input{appearance:none;-webkit-appearance:none;cursor:pointer}
 button{color:inherit;background:transparent;border:0;border-radius:50%;width:42px;height:42px;display:grid;place-items:center;padding:0;flex-shrink:0;-webkit-tap-highlight-color:transparent;transition:background .16s,transform .15s}
 button:hover{background:var(--hover)}button:active{transform:scale(.91)}
@@ -47,8 +44,8 @@ input::-webkit-slider-thumb{appearance:none;width:17px;height:17px;border-radius
 input::-moz-range-thumb{width:14px;height:14px;border:2px solid #fff;border-radius:50%;background:var(--accent);box-shadow:0 1px 5px #154c8822}
 output{min-width:54px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums;font-weight:580;white-space:nowrap;letter-spacing:-.02em}
 [hidden]{display:none!important}
-@media(max-width:460px){header{margin-top:14px}.controls{gap:6px;padding:6px}.scale{gap:10px;padding:0 8px 0 12px}.transport{gap:0}footer{gap:13px;padding:0 13px max(21px,env(safe-area-inset-bottom))}label{display:none}#hint{font-size:12px}.brand{gap:9px}}
-@media(max-height:500px) and (orientation:landscape){header{margin-top:7px;position:absolute;left:2px;right:2px}.controls{padding:4px;width:min(390px,100%)}footer{padding-bottom:8px}#hint{display:none}#stage{grid-row:2}.brand{font-size:20px}}
+@media(max-width:460px){header{margin-top:14px}.controls{gap:6px;padding:6px}.scale{gap:10px;padding:0 8px 0 12px}.transport{gap:0}footer{gap:13px;padding:0 13px max(21px,env(safe-area-inset-bottom))}label{display:none}#hint{font-size:12px}}
+@media(max-height:500px) and (orientation:landscape){header{margin-top:7px;position:absolute;left:2px;right:2px}.controls{padding:4px;width:min(390px,100%)}footer{padding-bottom:8px}#hint{display:none}#stage{grid-row:2}}
 @media(prefers-reduced-motion: reduce){button{transition:none}}
 .versions{display:flex;align-items:center;margin-left:auto;margin-right:12px;padding:3px;gap:2px;border-radius:28px;background:var(--glass);border:1px solid var(--line);box-shadow:0 3px 8px #152b4610}
 .versions button{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:22px;width:auto;min-width:65px;height:34px;transition:none;font-size:13px;font-family:inherit;font-weight:650;color:var(--muted)}
@@ -57,7 +54,7 @@ output{min-width:54px;text-align:right;font-size:14px;font-variant-numeric:tabul
 .face::before,.face::after{content:"";width:4px;height:5px;border-radius:50%;background:var(--eye);box-shadow:0 0 4px var(--eye)}
 .versions select{font:inherit;font-weight:600;background:transparent;color:inherit;border:none;height:34px;max-width:min(38vw,240px);padding:0 8px;cursor:pointer}
 @media(max-width:500px){.versions{margin-right:8px}.versions button{min-width:54px;gap:5px;font-size:12px}.face{width:17px;height:17px}}
-@media(max-width:375px){.brand small{display:none}.versions button{min-width:50px}}
+@media(max-width:375px){.versions button{min-width:50px}}
 @media(max-width:345px){.versions .face{display:none}.versions button{min-width:36px}}
 @media(max-width:425px){.versions:has(button:nth-child(3)) .face{display:none}.versions:has(button:nth-child(3)) button{min-width:36px}}
 :root{--accent:#125cba;--rail:rgba(66,109,157,.19);--line:rgba(54,91,131,.16);--glass:rgba(247,251,255,.82);--selection:#102c50;--highlight:#86dcff;--selected:#f5fbff}
@@ -106,7 +103,7 @@ input{background-size:100% 3px}
  .transport{gap:1px}
  #auto{padding:0 2px}
 }
-@media (max-width:365px){#modes button{font-size:10px}.brand small{display:none}.controls{gap:10px}.scale{gap:6px}}
+@media (max-width:365px){#modes button{font-size:10px}.controls{gap:10px}.scale{gap:6px}}
 @media (max-height:635px){
  header{margin-top:9px}
  #hint{display:none}
@@ -119,7 +116,6 @@ input{background-size:100% 3px}
  main{grid-template-columns:minmax(0,1fr) clamp(244px,40vw,345px);grid-template-rows:minmax(0,1fr)}
  header{top:0;left:8px;right:9px;margin:6px 0 0;pointer-events:none}
  header button{pointer-events:auto}
- .brand{gap:6px;font-size:18px}.brand small{display:none}
  #theme{height:34px}#theme{width:34px}
  #stage{grid-row:1;grid-column:1;align-self:stretch}
  footer{grid-row:1;grid-column:2;padding:27px 9px 0 0}
@@ -161,17 +157,14 @@ canvas,video{inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%)
  --sky:#18181c;--edge:#101013;--shadow:#0005;--rail:#535359
 }
 [data-palette="crimson"]:not(.dark) main{background:#fff}
-[data-palette="crimson"] .mark i{background:linear-gradient(160deg,#8c0d0e,#ae1416 55%,#c91d21);box-shadow:0 2px 6px #a7131524}
 [data-palette="crimson"] #pause{background:#ae1416;color:white}
 [data-palette="crimson"]:not(.dark) #shadow{background:radial-gradient(ellipse,#19191e38,#19191e12 45%,transparent 72%)}
 [data-palette="crimson"].dark #shadow{background:radial-gradient(ellipse,#000a,transparent 72%)}
 @media(max-width:500px){
  .versions select{font-size:12px;padding:0 4px;max-width:calc(100vw - 190px)}
- .brand small{display:none}
 }
 @media(max-width:350px){
  .versions select{font-size:11px;padding:0 2px;max-width:calc(100vw - 178px)}
- .brand{gap:5px;font-size:21px}
 }
 [data-palette="pearl"]:not(.dark){--sky:#e5f4ff;--edge:#b4d2f3}
 #back{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;padding:0 16px;margin-right:8px;border-radius:26px;font-size:13px;font-weight:550;border:1px solid var(--line);background:var(--glass);box-shadow:0 2px 6px #24396d08}
@@ -186,11 +179,11 @@ canvas,video{inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%)
 }
 @media(max-height:500px) and (orientation:landscape){#back{height:34px}}
 </style>
+<link rel="stylesheet" href="versions/v6.css">
 </head>
 <body>
 <main>
 <header>
-<div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i></span>Helpis<small>3D</small></div>
 <div id="versions" class="versions" role="group" aria-label="Helpio versija"></div>
 <button type="button" id="back" hidden title="Rodyti nugarėlę" aria-label="Rodyti nugarėlę" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.6 6.3a7 7 0 0 1 11.4 5.4M5 11.7A7 7 0 0 1 5.5 9m.2 6.3A7 7 0 0 0 18.3 15"/><path d="M19.2 9.5c2 .7 3 1.5 3 2.5 0 2-4.5 3.4-10.2 3.4S1.8 14 1.8 12c0-1 .9-1.9 3.1-2.5M9 12.9l3 2.5-3 2.5"/></svg><span id="backLabel">Nugarėlė</span></button>
 <button id="theme" type="button" aria-label="Tamsus fonas" title="Tamsus fonas" aria-pressed="false">
@@ -199,9 +192,52 @@ canvas,video{inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%)
 </button>
 </header>
 <section id="stage" aria-label="Helpio modelis">
+<svg id="ribbons" viewBox="0 0 1440 380" preserveAspectRatio="none" aria-hidden="true" hidden></svg>
 <div id="shadow"></div>
 <canvas id="model" width="640" height="640" tabindex="0" role="img" aria-label="Helpis. Sukite tempdami arba rodyklių klavišais. Tarpas sustabdo judesį."></canvas>
 <video id="fallback" hidden muted loop playsinline aria-label="Helpio animacija"></video>
+</section>
+<section id="agent" aria-label="Svetainės valdymas" hidden>
+  <h1 id="agentTitle">Ką pakeisti?</h1>
+  <div id="examples" role="group" aria-label="Svetainės veiksmai">
+    <button type="button" data-action="photo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.7"/><path d="m3 17 4-4 3 3 6-6 5 5"/></svg>
+      <span>Pakeisk nuotrauką</span>
+    </button>
+    <button type="button" data-action="color">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0 0 18h1a2 2 0 0 0 1.5-3.3A2.2 2.2 0 0 1 16 14h2a3.1 3.1 0 0 0 3-3c0-4-4-8-9-8Z"/><g fill="currentColor" stroke="none"><circle cx="7.5" cy="11.5" r="1.3"/><circle cx="11" cy="7.5" r="1.3"/><circle cx="16" cy="9" r="1.3"/></g></svg>
+      <span>Pakeisk spalvą</span>
+    </button>
+    <button type="button" data-action="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16M12 4v16"/></svg>
+      <span>Pridėk mygtuką</span>
+    </button>
+  </div>
+  <p id="feedback" role="status" aria-live="polite" aria-atomic="true"></p>
+</section>
+<section id="preview" aria-label="Svetainės peržiūra" hidden>
+  <div class="browserBar">
+    <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="address"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 1 1 8 0v3"/></svg>keliones.demo</span>
+    <div class="demoTools"><button id="demoSize" type="button" aria-label="Padidinti tekstą" aria-pressed="false" title="Teksto dydis">Aa</button>
+    <button id="restartDemo" aria-label="Atkurti pradinę svetainę" title="Atkurti pradinę svetainę"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.8 7M3 4v7h7"/></svg></button></div>
+  </div>
+  <div id="sampleSite">
+    <div id="scenery">
+      <img data-photo="lake" alt="Morenos ežeras tarp Kanados kalnų">
+      <img data-photo="hills" alt="Kalnų trobelės Italijos Dolomituose" hidden>
+      <nav id="sections" aria-label="Peržiūros skiltys">
+        <button type="button" data-page="home" aria-current="page">Pradžia</button>
+        <button type="button" data-page="about">Apie</button>
+        <button type="button" data-page="contacts">Kontaktai</button>
+      </nav>
+    </div>
+    <div id="sampleCopy">
+      <h2 id="siteTitle"></h2>
+      <p id="siteText"></p>
+      <button id="sampleButton" type="button" hidden><span>Sužinoti daugiau</span><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+    </div>
+  </div>
 </section>
 <footer>
 <p id="hint"><svg viewBox="0 0 24 24"><path d="m6 8-4 4 4 4m12-8 4 4-4 4M2 12h20"/></svg>Tempk, kad pasuktum. Spustelėjus Helpis sumirksės.</p>
@@ -234,6 +270,7 @@ canvas,video{inset:auto;top:50%;left:50%;margin:0;transform:translate(-50%,-50%)
 <script src="versions/v3.js"></script>
 <script src="versions/v4.js"></script>
 <script src="versions/v5.js"></script>
+<script src="versions/v6.js"></script>
 <!-- versions:end -->
 <script>
 'use strict';
@@ -384,7 +421,9 @@ if(versions.length<=3){
  select.onchange=()=>selectVersion(select.value);
  picker.append(select);
 }
+const agent=createSiteAgent();
 function showVersion(){
+ agent.display(!!version.agent);
  $('back').hidden=videoMode||!version.rearView;
  root.dataset.palette=version.palette||"default";
  document.title='Helpis · '+labelFor(version);
@@ -400,15 +439,15 @@ window.addEventListener('hashchange',()=>{
   const time=video.currentTime;
   video.src=version.video;
   video.currentTime=time;
-  resize();
   showState();
  }else{
   useVersion(version);
   fromPose=null;
   active=samplePose(0);
   if(manual)active.splice(0,3,...manual);
-  render(active,0);
  }
+ agent.sync();
+ resize();
 });
 showVersion();
 function setup(){
@@ -473,13 +512,14 @@ function fallback(){
  videoMode=true;canvas.hidden=true;$('shadow').hidden=true;video.hidden=false;video.muted=true;
  video.src=version.video;
  $('hint').textContent='Rodoma vaizdo peržiūra. Modeliui sukti reikia „WebGL 2“.';
- $('theme').hidden=true;$('back').hidden=true;
+ $('theme').hidden=!version.agent;$('back').hidden=true;
  if(chosen>=0)setMode(chosen);
 }
 function resize(){
  const max=Math.max(32,Math.floor(Math.min(stage.clientWidth*.91,stage.clientHeight*.872,1150)));
  range.max=String(max);
- if(!custom)size=Math.min(538,Math.round(max*.83));
+ if(version.agent)size=agent.diameter();
+ else if(!custom)size=Math.min(538,Math.round(max*.83));
  size=limit(size,32,max);range.value=String(size);
  range.style.setProperty('--at',(100*(size-32)/Math.max(1,max-32))+'%');
  $('value').textContent=size+' px';
@@ -542,7 +582,7 @@ stage.addEventListener('pointerleave',()=>attention=-10);
 canvas.addEventListener('keydown',e=>{
  const keys={ArrowLeft:[-.13,0],ArrowRight:[.13,0],ArrowUp:[0,-.12],ArrowDown:[0,.12]};
  if(keys[e.key]){e.preventDefault();fromPose=null;rotateRear(false);let p=manual||active;manual=[p[0]+keys[e.key][0],limit(p[1]+keys[e.key][1],-1.47,1.47),p[2]]}
- if(e.key==='Home'||e.key==='Escape')reset();
+ if(e.key==='Home'||e.key==='Escape'){reset();if(version.agent)setMode(0)}
  if(e.key==='Enter')blinkAt=sec();
  if(e.code==='Space'){e.preventDefault();toggle()}
 });
@@ -577,6 +617,6 @@ try{setup();active=modelPose(0)}catch(e){console.warn(e);fallback()}
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback();resize();showState()});
 window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{last=0});
-highlight(0);resize();showState();if(!videoMode)requestAnimationFrame(draw);
+highlight(0);agent.sync();resize();showState();if(!videoMode)requestAnimationFrame(draw);
 </script>
 </body></html>

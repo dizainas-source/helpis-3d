@@ -178,8 +178,6 @@ void main(){
             float light=s(.00,.09,travel)*(1.-s(.87,1.,travel))*exp(-sq((travel+0.28-1.56*inward)/.22));
             col+=vec3(-.009,.035,.080)*light*activity.x*(.52+.7*power);
         }
-    }else if(material==7){
-        col=vec3(.495,.594,.681)*(.82+.22*key+.11*side+.15*N.y)+.07*edge;
     }else if(material==4){
         vec2 p=localPos.xy/lensScale;
         vec2 st=localPos.xy/.66539;
@@ -292,7 +290,7 @@ void main(){
   const a=g.accessors[i], v=g.bufferViews[a.bufferView], type=a.componentType===5123?Uint16Array:Float32Array;
   return new type(buffer,offset+(v.byteOffset||0)+(a.byteOffset||0),a.count*({SCALAR:1,VEC3:3,VEC4:4}[a.type]));
  };
- const materials=['Pearl white powder-coated aluminium','Midnight titanium','Inner bevel','Cyan edge','Midnight',null,'Recess','Etch'];
+ const materials=['Pearl white powder-coated aluminium','Midnight titanium','Inner bevel','Cyan edge','Midnight',null,'Recess'];
  const parts=[];
  for (const mesh of g.meshes) for(const p of mesh.primitives){
   const label=g.materials[p.material].name;
