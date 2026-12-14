@@ -18,7 +18,7 @@ void main(){
     localPos = position;
     // Widen the opening along the sphere, keeping the outer shell and side seams round.
     vec3 pos=position, n=normal;
-    const float angle=.055;
+    const float angle=.153;
     const float rimRadius=.599, rimDepth=.7279;
     if(material==4){
         // Scale the curved glass about its rim and seat it inside the rotated bezel.
@@ -53,6 +53,29 @@ float sat(float v){return clamp(v,0.,1.);}
 float peak(vec3 v,vec3 p,float power){return pow(sat(dot(v,normalize(p))),power);}
 float s(float a,float b,float v){return smoothstep(a,b,v);}
 float sq(float x){return x*x;}
+// Fine matte grain stays fixed to the shell as the model rotates.
+vec4 hash4(uvec4 v){
+    v=(v^(v>>16u))*0x7feb352du;
+    v=(v^(v>>15u))*0x846ca68bu;
+    return vec4(v^(v>>16u))*(1./4294967296.)-.5;
+}
+float grain(vec3 p){
+    vec3 cell=floor(p), f=fract(p);
+    f=f*f*(3.-2.*f);
+    // Pack the three cell coordinates into non-overlapping 10-bit fields.
+    uvec3 c=uvec3(cell+512.);
+    uvec4 k=c.x+(c.y<<10u)+(c.z<<20u)+uvec4(0u,1u,1024u,1025u);
+    vec4 g=mix(hash4(k),hash4(k+1048576u),f.z);
+    vec2 rows=mix(g.xz,g.yw,f.x);
+    return mix(rows.x,rows.y,f.y);
+}
+float matteFinish(vec3 p){
+    // Filter subpixel grain at small sizes and grazing angles.
+    float pixel=max(length(dFdx(p)),length(dFdy(p)));
+    float fine=grain(p*340.)*(1.-s(.002,.006,pixel));
+    float base=grain(p*vec3(116.,176.,116.))*(1.-s(.004,.012,pixel));
+    return .124*fine+.086*base;
+}
 // The glass and metal share a cobalt hue, with a deeper navy finish on the trim.
 vec3 displayBlue(vec2 p){
     return mix(vec3(.035,.124,.314),vec3(.155,.395,.746),s(-.6,.6,p.y-.14*p.x));
@@ -92,6 +115,7 @@ void main(){
         col-=vec3(.09,.084,.066)*exp(-abs(localPos.z-.7002)*110.);
         col-=.019*pow(1.-sat(dot(N,vPos)),.40);
         col=min(col,vec3(.936))+.065*(1.-exp(-max(vec3(0.),col-.936)*13.));
+        col+=matteFinish(localPos);
     }else if(material==4){
         vec2 p=localPos.xy;
         float vign=s(.44,.596,radius);
