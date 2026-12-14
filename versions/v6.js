@@ -25,11 +25,9 @@ function createSiteAgent(){
 
  function display(on){
   panel.hidden=preview.hidden=!on;
-  $('ribbons').toggleAttribute('hidden',!on);
   document.querySelector('main > footer').hidden=on;
   $('theme').hidden=videoMode&&!on;
   if(on){
-   if(!$('ribbons').childElementCount)drawWaves($('ribbons'));
    for(const img of photos)if(!img.hasAttribute('src'))img.src='versions/demo/'+img.dataset.photo+'.jpg';
    refresh();
   }else if(saved){
@@ -119,28 +117,4 @@ function createSiteAgent(){
   finish(scale>100?'Padidinau tekstą.':'Atkūriau teksto dydį.');
  };
  return {display,sync,diameter};
-}
-
-// Layer the wave lines behind the actual V5 canvas, with quieter tones near the face.
-function drawWaves(svg){
- const ns='http://www.w3.org/2000/svg';
- function el(parent,tag,attributes){
-  const item=document.createElementNS(ns,tag);
-  for(const [key,value] of Object.entries(attributes))item.setAttribute(key,value);
-  parent.append(item);
-  return item;
- }
- const defs=el(svg,'defs',{});
- const fade=el(defs,'linearGradient',{id:'waveFill',x1:'0%',x2:'0%',y1:'0%',y2:'100%'});
- for(const [offset,color,opacity] of [[0,'--foam',.85],[.16,'--aqua',.35],[.5,'--wave',.15],[1,'--wave',0]]){
-  el(fade,'stop',{offset,'stop-color':'var('+color+')','stop-opacity':opacity});
- }
- const path=t=>'M-40 '+(94+135*t)+' C250 '+(16+265*t)+' 350 '+(330-160*t)+' 694 207 S1140 '+(26+245*t)+' 1480 '+(119+111*t);
- for(const side of [0,1]){
-  const group=el(svg,'g',side?{transform:'translate(1440 380) scale(-1 -1)',opacity:.52}:{});
-  el(group,'path',{d:path(0)+' L1480 360 H-40 Z',fill:'url(#waveFill)',opacity:.56});
-  for(let i=0;i<36;i++){
-   el(group,'path',{d:path(i/35),stroke:i<16?'var(--foam)':'var(--lineColor)','stroke-width':i===0?2:1,opacity:i<16?.75-.032*i:.16-.006*(i-16),fill:'none'});
-  }
- }
 }
