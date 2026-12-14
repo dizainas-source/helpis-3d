@@ -1,7 +1,7 @@
 versions.push({
  id:'v3',
  name:"Kobalto mėlyna",
- screen:'radial-gradient(circle,transparent 58%,#5479a9 60%,#112c54 72%),linear-gradient(#306bc4,#102d63)', eye:'#fff',
+ screen:'radial-gradient(circle,transparent 58%,#5479a9 60%,#112c54 72%),linear-gradient(#2356a7,#0b2053)', eye:'#fff',
  video:'versions/v3.mp4',
  vs:`#version 300 es
 precision highp float;
@@ -63,12 +63,17 @@ float satinLight(vec3 r){
 }
 // The glass and metal share a cobalt hue, with a deeper navy finish on the trim.
 vec3 displayBlue(vec2 p){
-    return mix(vec3(.035,.124,.314),vec3(.155,.395,.746),s(-.6,.6,p.y-.14*p.x));
+    return mix(vec3(.03,.103,.27),vec3(.135,.335,.656),s(-.6,.6,p.y-.14*p.x));
 }
 const bool blueEyes=false, redPalette=false;
-const vec3 eyeLight=vec3(.29,.41,.55);
+const vec3 eyeLight=vec3(.075,.134,.24);
 const vec3 leftCore=vec3(1.),leftEdge=vec3(.935,.966,1.);
 const vec3 rightCore=vec3(1.),rightEdge=vec3(.935,.966,1.);
+// Keep animated highlights in the cobalt range, including the voice peaks.
+#define VERSION_LIGHT_TINT
+vec3 lightTint(vec3 v){
+    return vec3(.075,.16,.34)*v.b+vec3(.13,.14,.17)*v.r;
+}
 ${emotionShader}
 void main(){
     beginMotion();
@@ -93,11 +98,11 @@ void main(){
         col-=vec3(.09,.084,.066)*exp(-abs(localPos.z-.7002)*110.);
         col-=.019*pow(1.-sat(dot(N,vPos)),.40);
         col=min(col,vec3(.936))+.065*(1.-exp(-max(vec3(0.),col-.936)*13.));
-        col=illuminateShell(col);
+        col=mix(col,illuminateShell(col),.55);
     }else if(material==4){
         vec2 p=localPos.xy;
         col=displayBlue(p);
-        col+=vec3(.018,.054,.115)*exp(-5.*dot(p,p));
+        col+=vec3(.014,.037,.072)*exp(-5.*dot(p,p));
         col=animateGlass(col,N,R,edge);
     }else{
         float spot=peak(R,vec3(.89,.18,.43),18.);
@@ -118,7 +123,7 @@ void main(){
         col=blue*finish;
         col+=vec3(.735,.844,1.)*light*shine;
         col+=vec3(.32,.54,.83)*edge*.23*shine;
-        col=illuminateTrim(col,radius,N,light);
+        col=mix(col,illuminateTrim(col,radius,N,light),.65);
     }
     outColor=vec4(col,1.);
 }`

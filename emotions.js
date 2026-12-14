@@ -10,7 +10,9 @@ const float seat=.62826427560;
 const float seatAngle=0.89147613866;
 const float TAU=6.28318530718;
 // Rotate the original blue light into the version's palette.
+#ifndef VERSION_LIGHT_TINT
 vec3 lightTint(vec3 v){return redPalette?vec3(v.b,.64*v.r+.46*v.g,.62*v.r+.36*v.g):v;}
+#endif
 vec3 optic(vec2 pt,vec2 origin,vec3 core,vec3 end,vec3 base){
 
     float joy=expression.z*(1.-blink),sleeping=expression.w;
