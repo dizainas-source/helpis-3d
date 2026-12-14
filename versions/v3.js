@@ -53,28 +53,13 @@ float sat(float v){return clamp(v,0.,1.);}
 float peak(vec3 v,vec3 p,float power){return pow(sat(dot(v,normalize(p))),power);}
 float s(float a,float b,float v){return smoothstep(a,b,v);}
 float sq(float x){return x*x;}
-// Fine matte grain stays fixed to the shell as the model rotates.
-vec4 hash4(uvec4 v){
-    v=(v^(v>>16u))*0x7feb352du;
-    v=(v^(v>>15u))*0x846ca68bu;
-    return vec4(v^(v>>16u))*(1./4294967296.)-.5;
-}
-float grain(vec3 p){
-    vec3 cell=floor(p), f=fract(p);
-    f=f*f*(3.-2.*f);
-    // Pack the three cell coordinates into non-overlapping 10-bit fields.
-    uvec3 c=uvec3(cell+512.);
-    uvec4 k=c.x+(c.y<<10u)+(c.z<<20u)+uvec4(0u,1u,1024u,1025u);
-    vec4 g=mix(hash4(k),hash4(k+1048576u),f.z);
-    vec2 rows=mix(g.xz,g.yw,f.x);
-    return mix(rows.x,rows.y,f.y);
-}
-float matteFinish(vec3 p){
-    // Filter subpixel grain at small sizes and grazing angles.
-    float pixel=max(length(dFdx(p)),length(dFdy(p)));
-    float fine=grain(p*340.)*(1.-s(.002,.006,pixel));
-    float base=grain(p*vec3(116.,176.,116.))*(1.-s(.004,.012,pixel));
-    return .124*fine+.086*base;
+// Broad, diffuse studio reflections give the shell a satin finish.
+float satinLight(vec3 r){
+    float y=r.y+.14*r.x;
+    float overhead=exp(-sq((y-.47)/.37));
+    float horizon=exp(-sq((y+.08)/.275));
+    float bounce=exp(-sq((y+.69)/.33));
+    return .064*overhead-.085*horizon+.088*bounce;
 }
 // The glass and metal share a cobalt hue, with a deeper navy finish on the trim.
 vec3 displayBlue(vec2 p){
@@ -107,15 +92,14 @@ void main(){
     if(material==0){
         float h=s(-.47,.98,N.y+.08*N.x);
         col=mix(vec3(.665,.706,.764),vec3(.875,.89,.916),h);
-        col+=vec3(.056,.067,.081)*key+vec3(.054,.065,.078)*side;
-        col+=.035*strip+.031*bottom+.028*softbox;
+        col+=vec3(.038,.046,.054)*key+vec3(.038,.048,.057)*side;
+        col+=satinLight(R)+.047*strip+.042*bottom+.053*softbox;
         col+=vec3(.021,.031,.048)*peak(N,vec3(.34,-.9,.1),5.);
         col+=vec3(.13,.135,.15)*pow(sat(1.-N.z),2.)*(.92+.40*N.y);
         col+=vec3(.028,.046,.069)*peak(N,vec3(-.90,.2,-.22),7.);
         col-=vec3(.09,.084,.066)*exp(-abs(localPos.z-.7002)*110.);
         col-=.019*pow(1.-sat(dot(N,vPos)),.40);
         col=min(col,vec3(.936))+.065*(1.-exp(-max(vec3(0.),col-.936)*13.));
-        col+=matteFinish(localPos);
     }else if(material==4){
         vec2 p=localPos.xy;
         float vign=s(.44,.596,radius);
