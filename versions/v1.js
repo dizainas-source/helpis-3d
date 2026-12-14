@@ -34,17 +34,13 @@ float sat(float v){return clamp(v,0.,1.);}
 float peak(vec3 v,vec3 p,float power){return pow(sat(dot(v,normalize(p))),power);}
 float s(float a,float b,float v){return smoothstep(a,b,v);}
 float sq(float x){return x*x;}
+${emotionShader}
 vec3 optic(vec2 pt,vec2 origin,vec3 core,vec3 end,vec3 base){
-    vec2 d=(pt-origin)/.186;
-    d.x*=1.006;
-    d.y-=blink*.046*(1.-sq(d.x));
-    float h=1.-.887*blink;
-    float rad=length(vec2(d.x,d.y/h));
-    float border=max(.018,fwidth(rad)*.8);
-    float falloff=max(0., length(vec2(d.x,d.y/max(.31,h)))-1.);
-    float halo=exp(-falloff*2.52)*(.86-.62*blink);
+    vec3 shape=eyeShape(pt-origin,.186);
+    float rad=shape.x,border=shape.y,halo=shape.z;
     vec3 glow=base+vec3(-.052,.289,.655)*halo;
     vec3 iris=mix(core,end,pow(sat(rad),2.6));
+    iris*=1.-.29*expression.w;
     return mix(iris,glow,s(1.-border,1.+border,rad));
 }
 void main(){
@@ -84,6 +80,7 @@ void main(){
         col+=vec3(.03,.07,.126)*edge;
         col*=1.-.135*vign-.32*s(.56,.60,radius);
         col+=vec3(.039,.065,.09)*peak(N,vec3(.63,.14,.81),14.);
+        col=showActivity(p,col,vec3(.39,.91,1.))*(1.-.26*expression.w);
     }else{
         float spot=peak(R,vec3(.89,.18,.43),18.);
         float shade=.74+.25*N.y+.17*R.x+.19*R.z;
