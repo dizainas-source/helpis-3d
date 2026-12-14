@@ -34,16 +34,13 @@ float sat(float v){return clamp(v,0.,1.);}
 float peak(vec3 v,vec3 p,float power){return pow(sat(dot(v,normalize(p))),power);}
 float s(float a,float b,float v){return smoothstep(a,b,v);}
 float sq(float x){return x*x;}
+const bool blueEyes=true, redPalette=false;
+const vec3 eyeLight=vec3(.014,.30,.71);
+const vec3 leftCore=vec3(.639,.935,1.),leftEdge=vec3(.099,.725,1.);
+const vec3 rightCore=vec3(.421,.86,1.),rightEdge=vec3(.031,.60,1.);
 ${emotionShader}
-vec3 optic(vec2 pt,vec2 origin,vec3 core,vec3 end,vec3 base){
-    vec3 shape=eyeShape(pt-origin,.186);
-    float rad=shape.x,border=shape.y,halo=shape.z;
-    vec3 glow=base+vec3(-.052,.289,.655)*halo;
-    vec3 iris=mix(core,end,pow(sat(rad),2.6));
-    iris*=1.-.29*expression.w;
-    return mix(iris,glow,s(1.-border,1.+border,rad));
-}
 void main(){
+    beginMotion();
     vec3 N=normalize(vNorm);
     vec3 R=reflect(vec3(0,0,-1),N);
     float edge=pow(1.-sat(N.z),3.);
@@ -65,22 +62,10 @@ void main(){
         col-=vec3(.09,.084,.066)*exp(-abs(localPos.z-.7002)*110.);
         col-=.019*pow(1.-sat(dot(N,vPos)),.40);
         col=min(col,vec3(.936))+.065*(1.-exp(-max(vec3(0.),col-.936)*13.));
+        col=illuminateShell(col);
     }else if(material==4){
-        vec2 p=localPos.xy;
-        float vign=s(.44,.596,radius);
-        col=mix(vec3(.057,.118,.218),vec3(.105,.164,.26),.55+.45*p.y/.6);
-        col=optic(p,eyes.xy,vec3(.659,.936,1.),vec3(.137,.74,1.),col);
-        col=optic(p,eyes.zw,vec3(.381,.843,1.),vec3(.025,.584,1.),col);
-        float k=dot(R,vec3(.65,.17,-.77));
-        float highlight=s(.022,.082,k)*(1.-s(.245,.298,k))*s(-.45,.12,R.y);
-        float t=dot(R,vec3(.10,-1.,-.03));
-        float ground=s(.167,.195,t)*(1.-s(.32,.93,t));
-        float refl=.028*highlight+.067*ground;
-        col=sqrt(col*col+refl*vec3(.55,.74,1.));
-        col+=vec3(.03,.07,.126)*edge;
-        col*=1.-.135*vign-.32*s(.56,.60,radius);
-        col+=vec3(.039,.065,.09)*peak(N,vec3(.63,.14,.81),14.);
-        col=showActivity(p,col,vec3(.39,.91,1.))*(1.-.26*expression.w);
+        col=vec3(0.);
+        col=animateGlass(col,N,R,edge);
     }else{
         float spot=peak(R,vec3(.89,.18,.43),18.);
         float shade=.74+.25*N.y+.17*R.x+.19*R.z;
@@ -95,7 +80,7 @@ void main(){
         col+=vec3(.641,.838,1.)*light*(material==6?.15:1.);
         col+=vec3(.25,.54,.79)*edge*(material==6?.09:.3);
         if(material==2)col*=.72+.28*s(.600,.654,radius);
-        if(material==5||material==3)col+=vec3(.08,.38,.53)*energy;
+        col=illuminateTrim(col,radius,N,light);
     }
     outColor=vec4(col,1.);
 }`

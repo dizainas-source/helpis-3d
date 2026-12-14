@@ -260,11 +260,6 @@ function response(time){
  const level=.48+.25*Math.sin(a*8)+.17*Math.sin(a*13+.4)+.09*Math.sin(a*17);
  return [gate(143,158,213,229),gate(220,238,291,308),gate(354,370,446,462),level];
 }
-function pose(time){
- const f=(time%20)*30, i=Math.floor(f), blend=f-i;
- const a=frames3d[i], b=frames3d[i+1];
- return [...a.map((v,k)=>v+(b[k]-v)*blend),...response(time)];
-}
 const names=['idle','curious','listening','thinking','focused','speaking','happy','sleeping'];
 const starts=[0,78,147,225,306,360,460,520],sample=[0,110,183,257,335,405,485,560];
 let chosen=-1,fromPose=null,turnOffset=null,blendTime=0,modeAge=0,shown=-2;

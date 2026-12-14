@@ -65,16 +65,13 @@ float satinLight(vec3 r){
 vec3 displayBlue(vec2 p){
     return mix(vec3(.035,.124,.314),vec3(.155,.395,.746),s(-.6,.6,p.y-.14*p.x));
 }
+const bool blueEyes=false, redPalette=false;
+const vec3 eyeLight=vec3(.29,.41,.55);
+const vec3 leftCore=vec3(1.),leftEdge=vec3(.935,.966,1.);
+const vec3 rightCore=vec3(1.),rightEdge=vec3(.935,.966,1.);
 ${emotionShader}
-vec3 optic(vec2 pt,vec2 origin,vec3 base){
-    vec3 shape=eyeShape(pt-origin,.175);
-    float rad=shape.x,border=shape.y,halo=shape.z;
-    vec3 glow=mix(base,vec3(.54,.76,1.),halo*.36);
-    vec3 iris=mix(vec3(1.),vec3(.935,.966,1.),pow(sat(rad),4.));
-    iris*=1.-.29*expression.w;
-    return mix(iris,glow,s(1.-border,1.+border,rad));
-}
 void main(){
+    beginMotion();
     vec3 N=normalize(vNorm);
     vec3 R=reflect(vec3(0,0,-1),N);
     float edge=pow(1.-sat(N.z),3.);
@@ -96,23 +93,12 @@ void main(){
         col-=vec3(.09,.084,.066)*exp(-abs(localPos.z-.7002)*110.);
         col-=.019*pow(1.-sat(dot(N,vPos)),.40);
         col=min(col,vec3(.936))+.065*(1.-exp(-max(vec3(0.),col-.936)*13.));
+        col=illuminateShell(col);
     }else if(material==4){
         vec2 p=localPos.xy;
-        float vign=s(.44,.596,radius);
         col=displayBlue(p);
         col+=vec3(.018,.054,.115)*exp(-5.*dot(p,p));
-        col=optic(p,eyes.xy,col);
-        col=optic(p,eyes.zw,col);
-        float k=dot(R,vec3(.65,.17,-.77));
-        float highlight=s(.022,.082,k)*(1.-s(.245,.298,k))*s(-.45,.12,R.y);
-        float t=dot(R,vec3(.10,-1.,-.03));
-        float ground=s(.167,.195,t)*(1.-s(.32,.93,t));
-        float refl=.032*highlight+.017*ground;
-        col=sqrt(col*col+refl*vec3(.55,.74,1.));
-        col+=vec3(.03,.07,.126)*edge;
-        col*=1.-.18*vign-.24*s(.56,.60,radius);
-        col+=vec3(.039,.065,.09)*peak(N,vec3(.63,.14,.81),14.);
-        col=showActivity(p,col,vec3(1.))*(1.-.26*expression.w);
+        col=animateGlass(col,N,R,edge);
     }else{
         float spot=peak(R,vec3(.89,.18,.43),18.);
         float shade=.74+.25*N.y+.17*R.x+.19*R.z;
@@ -132,7 +118,7 @@ void main(){
         col=blue*finish;
         col+=vec3(.735,.844,1.)*light*shine;
         col+=vec3(.32,.54,.83)*edge*.23*shine;
-        if(material==5||material==3)col+=vec3(.10,.24,.425)*energy;
+        col=illuminateTrim(col,radius,N,light);
     }
     outColor=vec4(col,1.);
 }`
