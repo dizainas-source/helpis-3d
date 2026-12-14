@@ -2,7 +2,7 @@ versions.push({
  id:'v4',
  name:"Raudona",
  palette:"crimson",
- screen:'radial-gradient(circle,transparent 58%,#bb1028 60%,#4a0d19 72%),linear-gradient(#f01328,#82051a)', eye:'#fff',
+ screen:'radial-gradient(circle,transparent 58%,#961417 60%,#540d0c 72%),linear-gradient(#900e0e,#c91d21)', eye:'#fff',
  video:'versions/v4.mp4',
  vs:`#version 300 es
 precision highp float;
@@ -71,12 +71,17 @@ float satinLight(vec3 r){
 }
 // Sample one gradient for the display, bezel and the inlaid stripe.
 vec3 displayColor(vec2 p){
-    return mix(vec3(.445,.008,.072),vec3(.951,.042,.105),s(-.6,.6,p.y-.14*p.x));
+    return mix(vec3(.753,.098,.112),vec3(.50,.033,.031),s(-.6,.6,p.y-.14*p.x));
 }
 const bool blueEyes=false, redPalette=true;
-const vec3 eyeLight=vec3(.51,.34,.32);
+const vec3 eyeLight=vec3(.20,.10,.087);
 const vec3 leftCore=vec3(1.),leftEdge=vec3(1.,.963,.965);
 const vec3 rightCore=vec3(1.),rightEdge=vec3(1.,.963,.965);
+// Keep the illuminated seam and glass in the same warm red as the display.
+#define VERSION_LIGHT_TINT
+vec3 lightTint(vec3 v){
+    return vec3(.38,.057,.055)*v.b+vec3(.24,.18,.15)*v.r;
+}
 ${emotionShader}
 void main(){
     beginMotion();
@@ -102,11 +107,11 @@ void main(){
         col-=.019*pow(1.-sat(dot(N,vPos)),.40);
         col=min(col,vec3(.91))+.062*(1.-exp(-max(vec3(0.),col-.91)*13.));
         col-=.115*pow(1.-sat(N.z),5.);
-        col=illuminateShell(col);
+        col=mix(col,illuminateShell(col),.48);
     }else if(material==4){
         vec2 p=localPos.xy;
         col=displayColor(p);
-        col+=vec3(.128,.018,.02)*exp(-5.*dot(p,p));
+        col+=vec3(.046,.012,.009)*exp(-5.*dot(p,p));
         col=animateGlass(col,N,R,edge);
     }else{
         float spot=peak(R,vec3(.89,.18,.43),18.);
@@ -114,8 +119,8 @@ void main(){
         float light=strip*.35+bottom*.40+softbox*.31+spot*.14;
         light+=.42*peak(R,vec3(.48,.82,-.34),13.)+.35*peak(R,vec3(.46,-.71,-.35),12.);
         vec3 trim=displayColor(.48*localPos.xy/radius);
-        float finish=.66+.35*shade;
-        float shine=.49;
+        float finish=.49+.31*shade;
+        float shine=.38;
         if(material==2)finish*=.54+.32*s(.600,.654,radius);
         if(material==3)finish*=1.22;
         if(material==5)finish*=1.07;
@@ -127,7 +132,7 @@ void main(){
         col=trim*finish;
         col+=vec3(1.,.73,.69)*light*shine;
         col+=trim*edge*.30*shine;
-        col=illuminateTrim(col,radius,N,light);
+        col=mix(col,illuminateTrim(col,radius,N,light),.56);
     }
     outColor=vec4(col,1.);
 }`
