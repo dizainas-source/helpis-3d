@@ -60,6 +60,19 @@ output{min-width:54px;text-align:right;font-size:14px;font-variant-numeric:tabul
 @media(max-width:375px){.brand small{display:none}.versions button{min-width:50px}}
 @media(max-width:345px){.versions .face{display:none}.versions button{min-width:36px}}
 @media(max-width:425px){.versions:has(button:nth-child(3)) .face{display:none}.versions:has(button:nth-child(3)) button{min-width:36px}}
+:root[data-palette="crimson"]{
+ --ink:#191a1e;--muted:#55565c;--accent:#d60b24;--glass:#fff;--line:#dedee2;--hover:#fff0f1;
+ --sky:#fff;--edge:#fff;--shadow:rgba(34,24,27,.10);--rail:#e4e4e7
+}
+:root.dark[data-palette="crimson"]{
+ --ink:#f7f7f8;--muted:#c5c4c9;--accent:#ff4857;--glass:#212125;--line:#3d3c42;--hover:#41212a;
+ --sky:#18181c;--edge:#101013;--shadow:#0005;--rail:#535359
+}
+[data-palette="crimson"]:not(.dark) main{background:#fff}
+[data-palette="crimson"] .mark i{background:linear-gradient(160deg,#ff5361,#e00822 55%,#920116);box-shadow:0 2px 6px #cd0a2224}
+[data-palette="crimson"] #pause{background:#d60b24;color:white}
+[data-palette="crimson"]:not(.dark) #shadow{background:radial-gradient(ellipse,#19191e38,#19191e12 45%,transparent 72%)}
+[data-palette="crimson"].dark #shadow{background:radial-gradient(ellipse,#000a,transparent 72%)}
 </style>
 </head>
 <body>
@@ -179,6 +192,7 @@ if(versions.length<=3){
  picker.append(select);
 }
 function showVersion(){
+ root.dataset.palette=version.palette||"default";
  document.title='Helpis · '+labelFor(version);
  for(const b of picker.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.version===version.id));
  const select=picker.querySelector('select');

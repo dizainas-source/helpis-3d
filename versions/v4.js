@@ -1,7 +1,8 @@
 versions.push({
  id:'v4',
- name:"Mėlynai žalia",
- screen:'radial-gradient(circle,transparent 58%,#0e7581 60%,#063240 72%),linear-gradient(#0e7581,#063240)', eye:'#fff',
+ name:"Raudona",
+ palette:"crimson",
+ screen:'radial-gradient(circle,transparent 58%,#bb1028 60%,#4a0d19 72%),linear-gradient(#f01328,#82051a)', eye:'#fff',
  video:'versions/v4.mp4',
  vs:`#version 300 es
 precision highp float;
@@ -18,20 +19,27 @@ void main(){
     localPos = position;
     // Widen the opening along the sphere, keeping the outer shell and side seams round.
     vec3 pos=position, n=normal;
+    // Shrink the bezel cross-section toward its outer seat. The glass and
+    // the inner lip share this transform so the lens stays seated on turns.
     const float angle=.153;
-    const float rimRadius=.599, rimDepth=.7279;
+    const float widthFactor=.56;
+    const vec2 seat=vec2(.714,.697);
+    const mat2 tilt=mat2(cos(angle),-sin(angle),sin(angle),cos(angle));
     if(material==4){
-        // Scale the curved glass about its rim and seat it inside the rotated bezel.
-        float scale=cos(angle)+sin(angle)*rimDepth/rimRadius;
+        const vec2 rim=vec2(.599,.7279);
+        vec2 newRim=tilt*mix(seat,rim,widthFactor);
+        float scale=newRim.x/rim.x;
         pos.xy*=scale;
-        pos.z=(pos.z-rimDepth)*scale+cos(angle)*rimDepth-sin(angle)*rimRadius;
+        pos.z=(pos.z-rim.y)*scale+newRim.y;
     }else if(pos.z>.42){
         float a=angle*smoothstep(.42,.66,pos.z);
         vec2 radial=normalize(pos.xy);
-        mat2 tilt=mat2(cos(a),-sin(a),sin(a),cos(a));
-        vec2 rz=tilt*vec2(length(pos.xy),pos.z);
+        mat2 rotation=mat2(cos(a),-sin(a),sin(a),cos(a));
+        vec2 profile=vec2(length(pos.xy),pos.z);
+        if(material!=0 && pos.z>.70)profile=mix(seat,profile,widthFactor);
+        vec2 rz=rotation*profile;
         pos=vec3(radial*rz.x,rz.y);
-        vec2 nz=tilt*vec2(dot(n.xy,radial),n.z);
+        vec2 nz=rotation*vec2(dot(n.xy,radial),n.z);
         n+=vec3(radial*(nz.x-dot(n.xy,radial)),nz.y-n.z);
     }
     vNorm = turn*n;
@@ -63,7 +71,7 @@ float satinLight(vec3 r){
 }
 // Sample one gradient for the display, bezel and the inlaid stripe.
 vec3 displayColor(vec2 p){
-    return mix(vec3(.018,.158,.218),vec3(.035,.435,.486),s(-.6,.6,p.y-.14*p.x));
+    return mix(vec3(.445,.008,.072),vec3(.951,.042,.105),s(-.6,.6,p.y-.14*p.x));
 }
 vec3 optic(vec2 pt,vec2 origin,vec3 base){
     vec2 d=(pt-origin)/.175;
@@ -74,8 +82,8 @@ vec3 optic(vec2 pt,vec2 origin,vec3 base){
     float border=max(.018,fwidth(rad)*.8);
     float falloff=max(0., length(vec2(d.x,d.y/max(.31,h)))-1.);
     float halo=exp(-falloff*2.52)*(.86-.62*blink);
-    vec3 glow=mix(base,vec3(.55,.93,.91),halo*.36);
-    vec3 iris=mix(vec3(1.),vec3(.935,.992,1.),pow(sat(rad),4.));
+    vec3 glow=mix(base,vec3(1.,.75,.71),halo*.29);
+    vec3 iris=mix(vec3(1.),vec3(1.,.963,.965),pow(sat(rad),4.));
     return mix(iris,glow,s(1.-border,1.+border,rad));
 }
 void main(){
@@ -91,40 +99,41 @@ void main(){
     vec3 col;
     if(material==0){
         float h=s(-.47,.98,N.y+.08*N.x);
-        col=mix(vec3(.665,.706,.764),vec3(.875,.89,.916),h);
-        col+=vec3(.038,.046,.054)*key+vec3(.038,.048,.057)*side;
+        col=mix(vec3(.645,.65,.672),vec3(.858,.858,.868),h);
+        col+=vec3(.041,.042,.046)*key+vec3(.043,.043,.049)*side;
         col+=satinLight(R)+.047*strip+.042*bottom+.053*softbox;
-        col+=vec3(.021,.031,.048)*peak(N,vec3(.34,-.9,.1),5.);
-        col+=vec3(.13,.135,.15)*pow(sat(1.-N.z),2.)*(.92+.40*N.y);
-        col+=vec3(.028,.046,.069)*peak(N,vec3(-.90,.2,-.22),7.);
-        col-=vec3(.09,.084,.066)*exp(-abs(localPos.z-.7002)*110.);
+        col+=vec3(.027,.027,.034)*peak(N,vec3(.34,-.9,.1),5.);
+        col+=vec3(.096,.096,.105)*pow(sat(1.-N.z),2.)*(.92+.40*N.y);
+        col+=vec3(.046,.046,.053)*peak(N,vec3(-.90,.2,-.22),7.);
+        col-=vec3(.06,.099,.098)*exp(-abs(localPos.z-.7002)*110.);
         col-=.019*pow(1.-sat(dot(N,vPos)),.40);
-        col=min(col,vec3(.936))+.065*(1.-exp(-max(vec3(0.),col-.936)*13.));
+        col=min(col,vec3(.91))+.062*(1.-exp(-max(vec3(0.),col-.91)*13.));
+        col-=.115*pow(1.-sat(N.z),5.);
     }else if(material==4){
         vec2 p=localPos.xy;
         float vign=s(.44,.596,radius);
         col=displayColor(p);
-        col+=vec3(.012,.081,.078)*exp(-5.*dot(p,p));
+        col+=vec3(.128,.018,.02)*exp(-5.*dot(p,p));
         col=optic(p,eyes.xy,col);
         col=optic(p,eyes.zw,col);
         float k=dot(R,vec3(.65,.17,-.77));
         float highlight=s(.022,.082,k)*(1.-s(.245,.298,k))*s(-.45,.12,R.y);
         float t=dot(R,vec3(.10,-1.,-.03));
         float ground=s(.167,.195,t)*(1.-s(.32,.93,t));
-        float refl=.032*highlight+.017*ground;
-        col=sqrt(col*col+refl*vec3(.56,.88,.93));
-        col+=vec3(.025,.098,.105)*edge;
-        col*=1.-.18*vign-.24*s(.56,.60,radius);
-        col+=vec3(.035,.078,.082)*peak(N,vec3(.63,.14,.81),14.);
+        float refl=.019*highlight+.009*ground;
+        col=sqrt(col*col+refl*vec3(1.,.54,.50));
+        col+=vec3(.092,.025,.032)*edge;
+        col*=1.-.12*vign-.18*s(.575,.60,radius);
+        col+=vec3(.074,.042,.04)*peak(N,vec3(.63,.14,.81),14.);
     }else{
         float spot=peak(R,vec3(.89,.18,.43),18.);
         float shade=.74+.25*N.y+.17*R.x+.19*R.z;
         float light=strip*.35+bottom*.40+softbox*.31+spot*.14;
         light+=.42*peak(R,vec3(.48,.82,-.34),13.)+.35*peak(R,vec3(.46,-.71,-.35),12.);
         vec3 trim=displayColor(.48*localPos.xy/radius);
-        float finish=.74+.36*shade;
-        float shine=.58;
-        if(material==2)finish*=.62+.30*s(.600,.654,radius);
+        float finish=.66+.35*shade;
+        float shine=.49;
+        if(material==2)finish*=.54+.32*s(.600,.654,radius);
         if(material==3)finish*=1.22;
         if(material==5)finish*=1.07;
         if(material==6){
@@ -133,9 +142,9 @@ void main(){
             shine=.18;
         }
         col=trim*finish;
-        col+=vec3(.67,.92,.94)*light*shine;
+        col+=vec3(1.,.73,.69)*light*shine;
         col+=trim*edge*.30*shine;
-        if(material==5||material==3)col+=vec3(.056,.332,.352)*energy;
+        if(material==5||material==3)col+=vec3(.41,.073,.065)*energy;
     }
     outColor=vec4(col,1.);
 }`
